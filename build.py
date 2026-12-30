@@ -221,6 +221,7 @@ for slug, lista in FS.items():
 for k, ruta, *_ in EQUIPO: F[k] = ruta
 
 for x in ("soprin","discovery-inox","drywall-albo","protecline","ventanas-albo"): F["obra-"+x] = f"obra-{x}.jpg"
+for i in (1,2,3): F[f"etapa{i}"] = f"etapa-{i}.jpg"
 MEDIA = ROOT/"media"
 MEDIDAS = json.loads((MEDIA/"medidas.json").read_text(encoding="utf-8")) if (MEDIA/"medidas.json").exists() else {}
 
@@ -359,7 +360,11 @@ obras="".join(obra("",x,"(max-width:560px) 82vw, 460px") for x in PROY)
 ir="contacto/index.html" if BORRADOR else "contacto/"
 fondos="".join(f'<div class="pase{" activo" if i==0 else ""}">{img(k,"","",("fetchpriority=high" if i==0 else ""))}<span class="cartel"><b>{t}</b>{d}</span></div>' for i,(k,t,d) in enumerate([("drywall:0","Drywall","Tabiques y cielos rasos"),("cuadrilla","Pintura industrial","Nuestra cuadrilla en obra"),("cielo","Cielo raso","Instalación en oficina"),("cocina","Remodelación","Cocinas y ambientes")]))
 puntos="".join(f'<button type="button" aria-label="Foto {i+1}" aria-pressed="{"true" if i==0 else "false"}"></button>' for i in range(4))
-reels="".join(f'<figure class="reel r{i}">{img(k,"",t,"fetchpriority=high" if i==1 else "")}<figcaption><b>{t}</b>{d}</figcaption></figure>' for i,(k,t,d) in enumerate([("drywall:0","Drywall","Tabiques y cielos"),("cielo","Cielo raso","Obra en oficina"),("pintando","Pintura","Acabados")]))
+# Portada: una obra real, de la estructura al acabado (fotos del informe de Soprin)
+ETAPAS=[("etapa1","Estructura"),("etapa2","Cerramiento"),("etapa3","Ventanas"),("obra-soprin","Terminado")]
+etapas='<figure class="etapas"><div class="etapas-fotos">'+"".join(img(k,"",f"Caseta de Soprin, etapa {i+1}: {n.lower()}",('class="activa" fetchpriority="high"' if i==3 else 'class=""'),MEDIANA) for i,(k,n) in enumerate(ETAPAS))
+etapas+='<figcaption><b>Obra real, paso a paso</b>Caseta para Soprin, planta Huachipa</figcaption></div><div class="etapas-pasos" role="group" aria-label="Etapas de la obra">'
+etapas+="".join(f'<button type="button" aria-pressed="{"true" if i==3 else "false"}"><i></i>{n}</button>' for i,(k,n) in enumerate(ETAPAS))+'</div></figure>'
 def fila(claves, al_reves=""):
     fotos="".join(img(k,"","Trabajo de Multiservis") for k in claves)
     return f'<div class="fila {al_reves}"><div>{fotos}</div><div aria-hidden="true">{fotos}</div></div>'
@@ -378,7 +383,7 @@ page("", "Drywall y remodelaciones en Lima | Multiservis",
 <p>Drywall y remodelaciones en Lima. Vamos a medir y cotizamos gratis.</p>
 <p class="acciones"><a class="btn brillo" href="{ir}">Pedir visita gratis</a> <a class="btn linea con-icono" href="https://wa.me/{WA}">{ICONO["whatsapp"]}Escribir por WhatsApp</a></p>
 <ul class="vidrio"><li><b>10+</b>años</li><li><b>1000+</b>proyectos</li><li><b>6</b>cuotas</li></ul></div>
-<div class="reels">{reels}</div></div></section>
+{etapas}</div></section>
 '''+f'''{franja}
 <section class="noche"><div class="w"><h2 class="grande">Lo que hacemos <em>por usted</em></h2><div class="bento">{bento}</div>
 <p class="centro"><a class="btn linea" href="{rel("","servicios/")}">Ver los {len(S)} servicios</a></p></div></section>

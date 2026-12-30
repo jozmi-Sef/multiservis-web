@@ -202,13 +202,6 @@ img,video,svg{max-width:100%}
 .heroe-in{position:relative;z-index:1;display:grid;gap:56px;align-items:center}
 .heroe h1{font-size:clamp(2.2rem,9.3vw,5rem)}
 .heroe-texto{min-width:0}
-.reels{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;gap:clamp(8px,1.6vw,18px);min-width:0}
-.reel{position:relative;aspect-ratio:9/16;border-radius:clamp(14px,2vw,26px);overflow:hidden;border:2px solid rgba(255,255,255,.35);box-shadow:0 30px 60px -20px rgba(0,0,0,.7);background:var(--azul-osc);animation:sube 6s ease-in-out infinite alternate}
-.reel img{width:100%;height:100%;object-fit:cover}
-.reel figcaption{position:absolute;inset:auto 0 0;padding:44px 10px 12px;background:linear-gradient(transparent,rgba(5,21,36,.95));font-size:clamp(.68rem,1.1vw,.85rem);line-height:1.3;color:#cfe2f2}
-.reel b{display:block;color:#fff;font-size:clamp(.8rem,1.5vw,1.15rem)}
-.r0{rotate:-5deg}.r1{scale:1.12;z-index:1;animation-delay:-3s}.r2{rotate:5deg;animation-delay:-1.5s}
-@keyframes sube{to{transform:translateY(-16px)}}
 @media(min-width:1000px){.heroe-in{grid-template-columns:1.1fr .9fr}.heroe h1{font-size:clamp(2.6rem,4.5vw,3.9rem)}}
 .fila{display:flex;overflow:hidden;gap:0;margin-top:14px}
 .fila>div{display:flex;flex:none;gap:14px;padding-right:14px;animation:corre 50s linear infinite}
@@ -225,9 +218,9 @@ img,video,svg{max-width:100%}
  .marca img{height:40px}
  .cifras{grid-template-columns:1fr;gap:24px}.cifras div+div{border:0}
 }
-@media(max-width:420px){.bento{grid-auto-rows:190px;gap:10px}.celda>span:not(.info){inset:auto 10px 10px}.celda b{font-size:1rem}.reel figcaption{padding-inline:7px}.btn{width:100%;text-align:center;margin-right:0}h2.grande{font-size:2rem}}
+@media(max-width:420px){.bento{grid-auto-rows:190px;gap:10px}.celda>span:not(.info){inset:auto 10px 10px}.celda b{font-size:1rem}.btn{width:100%;text-align:center;margin-right:0}h2.grande{font-size:2rem}}
 @media(orientation:landscape) and (max-height:500px){.top{position:static}}
-@media (prefers-reduced-motion:reduce){.aurora,.reel,.fila>div{animation:none}.fila{overflow-x:auto}}
+@media (prefers-reduced-motion:reduce){.aurora,.fila>div{animation:none}.fila{overflow-x:auto}}
 h1,h2{overflow-wrap:normal}
 main section h1{font-size:clamp(1.7rem,4.2vw,3rem)}
 main section.heroe h1{font-size:clamp(1.7rem,8.6vw,5rem)}
@@ -380,3 +373,24 @@ a.obra img{flex:1;min-height:0;height:0}
 .portafolio .pista{padding-bottom:34px}.portafolio .flechas{margin-top:0}
 .pausa::before{content:"";display:block;width:12px;height:14px;margin:auto;border:solid currentColor;border-width:0 4px}
 .pausa.parado::before{width:0;border-width:8px 0 8px 13px;border-color:transparent transparent transparent currentColor;height:0;transform:translateX(2px)}
+
+/* portada: obra por etapas */
+.etapas{min-width:0;display:flex;flex-direction:column}
+.etapas-fotos{position:relative;aspect-ratio:4/3;border-radius:clamp(18px,2.4vw,30px);overflow:hidden;background:var(--azul-osc);border:1px solid rgba(255,255,255,.28);box-shadow:0 40px 90px -30px rgba(0,0,0,.85),0 0 80px -20px rgba(76,192,255,.4)}
+.etapas-fotos img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.etapas-fotos .previa{visibility:visible}
+.etapas-fotos .activa{visibility:visible;z-index:1}
+.etapas-fotos .entra{animation:descubre 1s cubic-bezier(.65,0,.25,1) both}
+@keyframes descubre{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+.etapas figcaption{position:absolute;inset:auto 0 0;z-index:2;padding:60px 22px 18px;background:linear-gradient(transparent,rgba(5,21,36,.92));font-size:.92rem;line-height:1.35;color:#d9e8f4}
+.etapas figcaption b{display:block;font-size:clamp(1.05rem,1.6vw,1.3rem);color:#fff}
+.etapas-pasos{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(8px,1vw,14px);order:-1;margin-bottom:10px}
+.etapas-pasos button{min-height:48px;padding:0 0 6px;border:0;background:none;color:#b9cee0;font:600 clamp(.76rem,1.1vw,.95rem) Archivo,system-ui,sans-serif;text-align:left;cursor:pointer}
+.etapas-pasos i{display:block;height:4px;margin-bottom:10px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.22)}
+.etapas-pasos i::after{content:"";display:block;height:100%;background:var(--luz);border-radius:9px;transform:scaleX(0);transform-origin:0 50%}
+.etapas-pasos .hecha i::after,.etapas-pasos [aria-pressed=true] i::after{transform:none}
+.etapas-pasos .corre i::after{animation:llena var(--dura,2.4s) linear both}
+@keyframes llena{from{transform:scaleX(0)}to{transform:none}}
+.etapas-pasos [aria-pressed=true],.etapas-pasos button:hover{color:#fff}
+.etapas-pasos :focus-visible,.etapas-pasos button:focus-visible{outline-color:#fff}
+@media (prefers-reduced-motion:reduce){.etapas-fotos .entra,.etapas-pasos .corre i::after{animation:none}}
