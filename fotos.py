@@ -6,9 +6,9 @@ def t(*x): return [f"{A}{n}-topaz-denoise-enhance-sharpen.jpg" for n in x]
 
 SERVICIOS = {
  "drywall": ["2025/03/worker-builds-a-plasterboard-wall-2023-11-27-05-23-40-utc.jpg", A+"3-topaz-enhance.jpg", A+"24-topaz-enhance-930x1024.jpg"],
- "cielo-raso": cap("10-09","112531099","112857386","112816789","112709790","112837551","112755731","112732114"),
- "techos-policarbonato": t("techo_policarbonato-h1","techo_policarbonato-h2","techo_policarbonato-h3","techo_policarbonato-7777") + [A+"techo_policarbonato-7777-topaz-denoise-enhance-sharpen-1.jpg"],
- "techos-sol-y-sombra": wa("10-06-a-las-23.29.41_b4af8814","10-06-a-las-23.29.41_b4af8814-1") + cap("10-09","122642692","122731331","122804803","122821489","122748560"),
+ "cielo-raso": cap("10-09","112816789","112709790","112755731","112531099","112837551","112732114"),
+ "techos-policarbonato": t("techo_policarbonato-h1","techo_policarbonato-h2","techo_policarbonato-h3","techo_policarbonato-7777"),
+ "techos-sol-y-sombra": wa("10-06-a-las-23.29.41_b4af8814") + cap("10-09","122642692","122731331","122804803","122821489","122748560"),
  "remodelaciones": [A+"1-topaz-enhance.jpg"] + cap("10-09","115202044","115437911","115336817","115004722","115407599","115135114","115226290","115422561","115319287","115351242"),
  "albanileria": ["2024/09/1111-1.jpg", A+"a3-topaz-denoise-enhance-faceai-sharpen.jpg"] + t("a4","a5","a6","services-a2"),
  "pintura": [A+"14-topaz-enhance-1.jpg"] + t("Pintura-2222","Pintura-b1","Pintura-b2","Pintura-b3","Pintura-b4") + wa(
@@ -18,7 +18,7 @@ SERVICIOS = {
  "revestimiento-y-enchape": cap("10-09","120727954","120904166","120840918","120926567"),
  "vidrieria": cap("10-09","123356868","123505585") + wa("10-03-a-las-22.17.07_d5a5192c","10-03-a-las-22.17.07_f0aa98c0",
    "10-06-a-las-23.29.42_82c5d3bd","10-06-a-las-23.29.41_3f20ea3a","10-06-a-las-23.29.42_48435347"),
- "carpinteria-y-ebanisteria": [f"{A}carpi{i}.jpg" for i in (2,1,3,4,5,6,7)],
+ "carpinteria-y-ebanisteria": [f"{A}carpi{i}.jpg" for i in (2,1,3,4,5,6)],
  "electricidad": wa("10-16-a-las-22.40.52_759a0973","10-16-a-las-22.41.25_ffddd495","10-16-a-las-22.40.36_f6efe373"),
  "gasfiteria": ["2024/09/3333.jpg"],
  "aire-acondicionado": wa(*("10-12-a-las-"+n for n in """18.36.45_94472cba 18.36.45_c89dfeb1 18.36.46_67a159fd 18.36.48_d0edcebb
