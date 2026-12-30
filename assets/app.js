@@ -4,12 +4,49 @@ if (abrir) {
   const mover = () => capas.forEach((c, i) => c.style.transform = `translateX(${(1.5 - i) * abrir.value * 0.75}px)`);
   abrir.addEventListener('input', mover);
   mover();
-  const botones = document.querySelectorAll('.placas button');
-  botones.forEach(b => b.addEventListener('click', () => {
+  const botones = [...document.querySelectorAll('.placas button')];
+  const uso = document.getElementById('uso');
+  const elegir = b => {
     botones.forEach(x => x.setAttribute('aria-pressed', x === b));
     document.getElementById('cara').setAttribute('fill', b.dataset.c);
-    document.getElementById('uso').textContent = b.dataset.t;
-  }));
+    uso.textContent = b.dataset.t;
+  };
+
+  // Se abre y se cierra sola mientras está a la vista, y cambia de placa en cada vuelta.
+  // Si el visitante la usa, se detiene; vuelve a moverse cuando regresa a la sección.
+  const pared = abrir.closest('.pared'), VUELTA = 6000;
+  let cuadro = 0, antes = 0, fase = 0;
+  const animar = ahora => {
+    fase += Math.min(ahora - antes, 50) / VUELTA;
+    antes = ahora;
+    if (fase >= 1) {
+      fase -= 1;
+      const i = botones.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+      elegir(botones[(i + 1) % botones.length]);
+    }
+    abrir.value = 50 - 50 * Math.cos(fase * 2 * Math.PI);
+    mover();
+    cuadro = requestAnimationFrame(animar);
+  };
+  const parar = () => {
+    cancelAnimationFrame(cuadro);
+    cuadro = 0;
+    pared.classList.remove('sola');
+    uso.setAttribute('aria-live', 'polite');
+  };
+  const arrancar = () => {
+    if (cuadro) return;
+    fase = Math.acos(1 - abrir.value / 50) / (2 * Math.PI);
+    antes = performance.now();
+    pared.classList.add('sola');
+    uso.setAttribute('aria-live', 'off');
+    cuadro = requestAnimationFrame(animar);
+  };
+  botones.forEach(b => b.addEventListener('click', () => { parar(); elegir(b); }));
+  ['pointerdown', 'keydown', 'input'].forEach(n => abrir.addEventListener(n, parar));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([x]) => x.isIntersecting ? arrancar() : parar(), { threshold: 0.3 }).observe(pared);
+  }
 }
 document.getElementById('cotizar')?.addEventListener('submit', event => {
   event.preventDefault();
@@ -48,6 +85,24 @@ if (visor) {
   visor.querySelector('button').addEventListener('click', () => visor.close());
 }
 
+// Informes de obra: en computadora se abren en una ventana dentro de la página; en celular, el PDF directo
+const lector = document.getElementById('lector');
+if (lector && navigator.pdfViewerEnabled && matchMedia('(pointer: fine) and (min-width: 800px)').matches) {
+  const marco = lector.querySelector('iframe');
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.informe');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    lector.querySelector('b').textContent = a.dataset.titulo;
+    lector.querySelector('a').href = a.href;
+    marco.src = a.href;
+    lector.showModal();
+  });
+  lector.querySelector('button').addEventListener('click', () => lector.close());
+  lector.addEventListener('click', e => e.target === lector && lector.close());
+  lector.addEventListener('close', () => { if (!lector.open) marco.removeAttribute('src'); });
+}
+
 const pases = document.querySelectorAll('.pase');
 if (pases.length) {
   const puntos = document.querySelectorAll('.puntos button');
@@ -62,13 +117,69 @@ if (pases.length) {
   girar();
 }
 
-document.querySelectorAll('.carrusel').forEach(carrusel => {
+document.querySelectorAll('.carrusel:not(.portafolio)').forEach(carrusel => {
   const pista = carrusel.querySelector('.pista');
   carrusel.querySelectorAll('.flechas button').forEach(boton => boton.addEventListener('click', () => {
     const paso = pista.firstElementChild.offsetWidth + 16;
     pista.scrollBy({ left: paso * Number(boton.dataset.dir), behavior: quieto ? 'auto' : 'smooth' });
   }));
 });
+
+// Obras: avanza sola con un paso largo, se detiene para que se vea y sigue, sin fin
+const obras = document.querySelector('.portafolio');
+if (obras) {
+  const PASO = 1300, PAUSA = 3000;
+  const pista = obras.querySelector('.pista'), originales = [...pista.children];
+  for (let i = 0; i < 2; i++) originales.forEach(o => {
+    const copia = o.cloneNode(true);
+    copia.setAttribute('aria-hidden', 'true');
+    copia.tabIndex = -1;
+    pista.append(copia);
+  });
+  const boton = obras.querySelector('.pausa');
+  let cuadro = 0, espera = 0, visible = false, pausado = quieto;
+  const programar = (ms = PAUSA) => {
+    clearTimeout(espera);
+    if (visible && !pausado) espera = setTimeout(() => {
+      if (document.hidden || document.querySelector('dialog[open]') || pista.contains(document.activeElement)) return programar();
+      avanzarObras(1);
+    }, ms);
+  };
+  const soltar = () => { cancelAnimationFrame(cuadro); cuadro = 0; pista.style.scrollSnapType = ''; };
+  const avanzarObras = dir => {
+    if (cuadro) return;
+    clearTimeout(espera);
+    const ancho = originales[1].offsetLeft - originales[0].offsetLeft, vuelta = ancho * originales.length;
+    const salto = ancho * (innerWidth >= 1000 ? 2 : 1);
+    let desde = Math.round(pista.scrollLeft / ancho) * ancho % vuelta;
+    if (dir < 0 && desde < salto) desde += vuelta;
+    pista.style.scrollSnapType = 'none';
+    const t0 = performance.now();
+    const mover = t => {
+      const k = quieto ? 1 : Math.min(Math.max(t - t0, 0) / PASO, 1);
+      const suave = k < .5 ? 4 * k ** 3 : 1 - (2 - 2 * k) ** 3 / 2;
+      pista.scrollLeft = desde + dir * salto * suave;
+      if (k < 1) cuadro = requestAnimationFrame(mover);
+      else { soltar(); programar(); }
+    };
+    cuadro = requestAnimationFrame(mover);
+  };
+  obras.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => avanzarObras(Number(b.dataset.dir))));
+  boton.hidden = quieto;
+  boton.addEventListener('click', () => {
+    pausado = !pausado;
+    boton.setAttribute('aria-label', pausado ? 'Reanudar movimiento' : 'Pausar movimiento');
+    boton.classList.toggle('parado', pausado);
+    programar(400);
+  });
+  // Si el visitante arrastra o desliza, se le deja el control unos segundos
+  pista.addEventListener('pointerdown', () => { soltar(); programar(7000); });
+  pista.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) { soltar(); programar(7000); } }, { passive: true });
+  if ('IntersectionObserver' in window) new IntersectionObserver(([x]) => {
+    visible = x.isIntersecting;
+    visible ? programar(1500) : clearTimeout(espera);
+  }, { threshold: 0.35 }).observe(pista);
+}
 
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="tel:"], a[href*="wa.me"]');

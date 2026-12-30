@@ -24,11 +24,11 @@ RewriteRule ^sistema-estructurado/?$ /servicios/sistema-estructurado/ [L,R=301]
 RewriteRule ^planos/?$ /servicios/planos/ [L,R=301]
 RewriteRule ^construccion-de-cielo-raso-y-baldosas/?$ /servicios/cielo-raso/ [L,R=301]
 RewriteRule ^mantenimiento-de-aire-acondicionado/?$ /servicios/aire-acondicionado/ [L,R=301]
+RewriteRule ^soprin/?$ /proyectos/ [L,R=301]
 RewriteRule ^discovery-inox/?$ /proyectos/ [L,R=301]
 RewriteRule ^drywall-albo/?$ /proyectos/ [L,R=301]
-RewriteRule ^ventanas-albo/?$ /proyectos/ [L,R=301]
 RewriteRule ^protecline/?$ /proyectos/ [L,R=301]
-RewriteRule ^soprin/?$ /proyectos/ [L,R=301]
+RewriteRule ^ventanas-albo/?$ /proyectos/ [L,R=301]
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
 Header set Referrer-Policy "strict-origin-when-cross-origin"
