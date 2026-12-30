@@ -1,0 +1,42 @@
+ErrorDocument 404 /404.html
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+RewriteRule ^home/?$ / [L,R=301]
+RewriteRule ^service/?$ /servicios/ [L,R=301]
+RewriteRule ^contact/?$ /contacto/ [L,R=301]
+RewriteRule ^drywall/?$ /servicios/drywall/ [L,R=301]
+RewriteRule ^remodelaciones/?$ /servicios/remodelaciones/ [L,R=301]
+RewriteRule ^cielo-raso/?$ /servicios/cielo-raso/ [L,R=301]
+RewriteRule ^techos-policarbonato/?$ /servicios/techos-policarbonato/ [L,R=301]
+RewriteRule ^techos-sol-y-sombra/?$ /servicios/techos-sol-y-sombra/ [L,R=301]
+RewriteRule ^albanileria/?$ /servicios/albanileria/ [L,R=301]
+RewriteRule ^pintura/?$ /servicios/pintura/ [L,R=301]
+RewriteRule ^revestimiento-y-enchape/?$ /servicios/revestimiento-y-enchape/ [L,R=301]
+RewriteRule ^vidrieria/?$ /servicios/vidrieria/ [L,R=301]
+RewriteRule ^carpinteria-y-ebanisteria/?$ /servicios/carpinteria-y-ebanisteria/ [L,R=301]
+RewriteRule ^electricidad/?$ /servicios/electricidad/ [L,R=301]
+RewriteRule ^gasfiteria/?$ /servicios/gasfiteria/ [L,R=301]
+RewriteRule ^aire-acondicionado/?$ /servicios/aire-acondicionado/ [L,R=301]
+RewriteRule ^camaras-de-seguridad/?$ /servicios/camaras-de-seguridad/ [L,R=301]
+RewriteRule ^cerco-electrico/?$ /servicios/cerco-electrico/ [L,R=301]
+RewriteRule ^sistema-estructurado/?$ /servicios/sistema-estructurado/ [L,R=301]
+RewriteRule ^planos/?$ /servicios/planos/ [L,R=301]
+RewriteRule ^construccion-de-cielo-raso-y-baldosas/?$ /servicios/cielo-raso/ [L,R=301]
+RewriteRule ^mantenimiento-de-aire-acondicionado/?$ /servicios/aire-acondicionado/ [L,R=301]
+RewriteRule ^discovery-inox/?$ /proyectos/ [L,R=301]
+RewriteRule ^drywall-albo/?$ /proyectos/ [L,R=301]
+RewriteRule ^ventanas-albo/?$ /proyectos/ [L,R=301]
+RewriteRule ^protecline/?$ /proyectos/ [L,R=301]
+RewriteRule ^soprin/?$ /proyectos/ [L,R=301]
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType text/css "access plus 1 week"
+</IfModule>
