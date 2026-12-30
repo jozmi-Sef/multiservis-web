@@ -74,6 +74,42 @@ if (!quieto && 'IntersectionObserver' in window) {
   }), { threshold: 0.15 });
   document.querySelectorAll('.sube').forEach(el => ver.observe(el));
 }
+// Portada: la obra avanza de la estructura al acabado. Si el visitante elige una etapa, se queda en ella
+const etapas = document.querySelector('.etapas');
+if (etapas) {
+  const fotos = [...etapas.querySelectorAll('img')], pasos = [...etapas.querySelectorAll('button')];
+  const ultima = fotos.length - 1;
+  let actual = ultima, reloj, sola = !quieto, visible = true;
+  const dura = i => i === ultima ? 4200 : 2400;
+  const mostrar = i => {
+    fotos.forEach((f, n) => { f.className = n === i ? 'activa' + (i !== actual ? ' entra' : '') : n === actual ? 'previa' : ''; });
+    pasos.forEach((b, n) => {
+      b.setAttribute('aria-pressed', n === i);
+      b.className = n < i ? 'hecha' : n === i && sola ? 'corre' : '';
+      b.style.setProperty('--dura', dura(i) + 'ms');
+    });
+    actual = i;
+  };
+  const seguir = () => {
+    clearTimeout(reloj);
+    if (sola && visible) reloj = setTimeout(() => {
+      const i = (actual + 1) % fotos.length;
+      // espera a que la foto esté cargada para no mostrar un hueco
+      fotos[i].decode().catch(() => {}).then(() => { if (sola && visible) { mostrar(i); seguir(); } });
+    }, dura(actual));
+  };
+  let pedida;
+  pasos.forEach((b, i) => b.addEventListener('click', () => {
+    sola = false;
+    clearTimeout(reloj);
+    pedida = i;
+    fotos[i].decode().catch(() => {}).then(() => pedida === i && mostrar(i));
+  }));
+  if (sola && 'IntersectionObserver' in window) new IntersectionObserver(([x]) => {
+    visible = x.isIntersecting;
+    visible ? seguir() : clearTimeout(reloj);
+  }, { threshold: 0.2 }).observe(etapas);
+}
 const visor = document.getElementById('visor');
 if (visor) {
   document.querySelectorAll('.toma').forEach(b => b.addEventListener('click', () => {
